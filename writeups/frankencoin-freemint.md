@@ -1,8 +1,8 @@
-# Frankencoin — Free Mint and Equity Reserve Drain via Short-Lived Position Clones
+# Frankencoin: Free Mint and Equity Reserve Drain via Short-Lived Position Clones
 
 **Case:** FLAGSHIP 2 · public portfolio  
 **Target:** Frankencoin production contracts (ZCHF / FPS)  
-**Class:** DeFi business logic — CWE-20 (Improper Input Validation) + CWE-682 (Incorrect Calculation)  
+**Class:** DeFi business logic | CWE-20 (Improper Input Validation) + CWE-682 (Incorrect Calculation)  
 **Disclosure:** PUBLIC PORTFOLIO  
 **Status:** rejected as `[Ineligible] Known Issue` (CS-ZCHF2-003); independently derived and proven.
 
@@ -13,13 +13,13 @@
 
 ---
 
-## Beat 1 — Scope Gate
+## Beat 1: Scope Gate
 
 I scoped the production ZCHF contracts, not a test deployment. [OBSERVED]
 
 The obvious first pass in DeFi is reentrancy: external calls, state updates after transfers,
 ERC-777 hooks. I deliberately moved away from that. The protocol's risk surface was not a
-single function; it was a **state machine** — positions are cloned, cloned positions are
+single function; it was a **state machine** positions are cloned, cloned positions are
 minted against, they expire, and expired collateral is auctioned while the Equity reserve
 absorbs losses. [OBSERVED]
 
@@ -27,21 +27,21 @@ That shift was the decision that mattered: in a system with a reserve, the inter
 is not "can I call this twice?" but "who pays when the state transition is wrong?"
 [RECONSTRUCTED]
 
-## Beat 2 — Tech Map
+## Beat 2: Tech Map
 
 I mapped four contracts and the token layer that connects them:
 
-- `MintingHubV2` (`0xDe12…`) — cloning, minting and expired-collateral purchase.
-- `PositionFactoryV2` — clone factory.
-- `PositionV2` — the per-position implementation, including `initialize` and `forceSale`.
-- `Frankencoin` (ZCHF) and `Equity` (FPS) — the debt token and the reserve that backs it.
+- `MintingHubV2` (`0xDe12…`) —> cloning, minting and expired-collateral purchase.
+- `PositionFactoryV2` —> clone factory.
+- `PositionV2` —> the per-position implementation, including `initialize` and `forceSale`.
+- `Frankencoin` (ZCHF) and `Equity` (FPS) —> the debt token and the reserve that backs it.
 
 [OBSERVED]
 
 I verified the deployed source against Sourcify with `exact_match` at block **26365460**, so the
 code I audited is the code that was live at that block. [OBSERVED]
 
-## Beat 3 — The Drift
+## Beat 3: The Drift
 
 The drift sits in `MintingHubV2.clone`. The caller chooses the clone's `expiration`. There is no
 minimum, and no relationship to the parent's `challengePeriod`. [OBSERVED]
@@ -55,7 +55,7 @@ A normal position is protected by time: you can challenge it before it becomes a
 with a past `start` and a caller-chosen `expiration` has no such window. The protection is not
 weakened; it is structurally absent. [OBSERVED]
 
-## Beat 4 — The Pivot
+## Beat 4: The Pivot
 
 I read `PositionV2.initialize` (lines 198–204) expecting a lifetime bound. What I found was a
 relative check:
@@ -71,13 +71,13 @@ to the `challengePeriod`. [OBSERVED]
 The correct invariant is relative time, not absolute time: a clone must remain challengeable for
 at least the protocol's challenge window. The code checked the wrong property. [OBSERVED]
 
-## Beat 5 — The Exploit Primitive
+## Beat 5: The Exploit Primitive
 
 The primitive follows directly from that gap:
 
 1. Pick a live, approved parent position.
 2. Call `clone` with `expiration = now + 100s`.
-3. Mint ZCHF immediately — the inherited `start`/`cooldown` are in the past.
+3. Mint ZCHF immediately the inherited `start`/`cooldown` are in the past.
 4. Wait `2 * challengePeriod`.
 5. Call `buyExpiredCollateral`.
 
@@ -86,7 +86,7 @@ The primitive follows directly from that gap:
 After the wait, `expiredPurchasePrice` has decayed to **0**. The attacker is no longer buying
 collateral at a discount; the price is zero. [OBSERVED]
 
-## Beat 6 — The Drain
+## Beat 6: The Drain
 
 `buyExpiredCollateral` reaches `PositionV2.forceSale` (lines 437–460). The sequence is the whole
 finding:
@@ -103,7 +103,7 @@ disappear; it is socialized to the Equity reserve and therefore to ZCHF holders.
 That is why this is Critical rather than "interest avoidance": the protocol pays, not the
 attacker. [OBSERVED]
 
-## Beat 7 — The Proof — Mainnet Fork
+## Beat 7: The Proof Mainnet Fork
 
 Local unit tests (`ExpiredCloneFreeMintTest`) were useful for developing the primitive, but they
 are dismissible as mocks. I moved the proof to a Foundry mainnet fork at block **26365460**.
@@ -111,15 +111,15 @@ are dismissible as mocks. I moved the proof to a Foundry mainnet fork at block *
 
 Two fork tests carry the case:
 
-- `ForkLiveFreeMintTest` — a live WETH parent (`0x7303…e182`), draining **97,500 ZCHF per cycle**.
-- `ForkIlliquidFreeMintTest` — a live REALU parent (`0x76c6…E5c4`), draining **841,500 ZCHF per cycle**.
+- `ForkLiveFreeMintTest` —> a live WETH parent (`0x7303…e182`), draining **97,500 ZCHF per cycle**.
+- `ForkIlliquidFreeMintTest` —> a live REALU parent (`0x76c6…E5c4`), draining **841,500 ZCHF per cycle**.
 
 [OBSERVED]
 
 The REALU result is the one that matters. It is not a synthetic token and not a hypothetical
 parent; it is a governance-approved, illiquid collateral in production. [OBSERVED]
 
-## Beat 8 — Refuting CS-ZCHF2-003
+## Beat 8: Refuting CS-ZCHF2-003
 
 The program closed the report as the known issue **CS-ZCHF2-003** ("small challenge time"). I had
 to separate the two mechanisms explicitly. [OBSERVED]
@@ -134,7 +134,7 @@ The flaw is the **clone's arbitrary expiration**, which is not a governance para
 be vetoed by governance. Comparing the two is comparing a bad parameter to a missing invariant.
 [OBSERVED]
 
-## Beat 9 — The Caveat
+## Beat 9: The Caveat
 
 I do not claim the attack is equally clean on every collateral.
 
@@ -148,12 +148,12 @@ position. The zero-price drain is guaranteed, and the Equity reserve absorbs it.
 Stating the caveat strengthens the finding: it shows the impact was bounded by asset liquidity,
 not by the correctness of the mechanism. [OBSERVED]
 
-## Beat 10 — The Wall & The Lesson
+## Beat 10: The Wall & The Lesson
 
 The report was rejected as `[Ineligible] Known Issue`. [OBSERVED]
 
 The lesson is not that the finding was wrong. Independently deriving a critical, unmitigated
-architectural flaw — and proving it on a mainnet fork against a live parent — demonstrates that
+architectural flaw. And proving it on a mainnet fork against a live parent demonstrates that
 the auditing methodology is aligned with top-tier security practice. [OBSERVED]
 
 In paid pentesting, finding what the team "plans to fix" is exactly the value provided: it
@@ -192,4 +192,4 @@ artifact. A bounty platform's dedup decision does not change that. [RECONSTRUCTE
 - **Limitation:** all PoCs run on a local mainnet fork (block 26365460). No on-chain state was
   modified. [OBSERVED]
 - **Attribution:** the differentiation from CS-ZCHF2-003 is based on the explicit parameters used
-  in the PoC — a live, approved parent versus a malicious governance parameter. [OBSERVED]
+  in the PoC a live, approved parent versus a malicious governance parameter. [OBSERVED]
