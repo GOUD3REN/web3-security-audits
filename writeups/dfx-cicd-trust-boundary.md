@@ -1,8 +1,8 @@
-# DFX CI/CD Trust-Boundary Bypass — Hunt Narrative
+# DFX CI/CD Trust-Boundary Bypass: Hunt Narrative
 
 **Case:** FLAGSHIP 1 · public portfolio  
 **Target:** DFX.swiss (Hacking-Lab / Compass Security)  
-**Class:** CI/CD trust boundary — CWE-284 (Improper Access Control), CWE-94 (Code Injection)  
+**Class:** CI/CD trust boundary | CWE-284 (Improper Access Control), CWE-94 (Code Injection)  
 **Disclosure:** PUBLIC PORTFOLIO  
 **Status:** rejected as `[Ineligible]`; formal objection submitted, awaiting response.
 
@@ -13,7 +13,7 @@
 
 ---
 
-## Beat 1 — Scope Gate
+## Beat 1: Scope Gate
 
 I started from the public DFX security incident of 18 November 2026, not from a scanner.
 
@@ -28,11 +28,11 @@ write-level compromise from reaching the release pipeline?" [RECONSTRUCTED]
 
 Before touching anything I ran the scope gate: both repositories I intended to read
 (`DFXswiss/landing-page`, `DFXswiss/btc-wallet`) were public and in scope, the activity was
-read-only, and the rule of engagement was explicit — no interaction with DFX infrastructure,
+read-only, and the rule of engagement was explicit; no interaction with DFX infrastructure,
 no production deployment, no real secret exfiltration. Everything below stays inside that
 boundary. [OBSERVED]
 
-## Beat 2 — Tech Map
+## Beat 2: Tech Map
 
 I mapped the workflows that actually publish and sign: `landing-page/.github/workflows/prd.yaml`,
 `btc-wallet/.github/workflows/release.yml` and `btc-wallet/.github/workflows/deploy-develop.yml`.
@@ -47,7 +47,7 @@ precisely to create a human review boundary between a repository write and a
 production/signing credential. The pipelines had the secrets, the deploy targets and the
 signing material, but no review gate in front of them. [OBSERVED]
 
-## Beat 3 — The Drift
+## Beat 3: The Drift
 
 The next question was which code the runner actually executes. The answer is the ref that
 triggered the run, not `main`.
@@ -60,7 +60,7 @@ it does not protect the code that a dispatch or a tag asks the runner to execute
 That is the drift: the repository looks governed, but the execution path reads from a
 different trust domain than the one the governance model assumes. [OBSERVED]
 
-## Beat 4 — The Pivot
+## Beat 4: The Pivot
 
 I then read `release.yml:51` closely.
 
@@ -74,9 +74,9 @@ sanitizes; it is text substitution into the program itself. If the ref name cont
 metacharacters, those characters become part of the program. [OBSERVED]
 
 That reframed the problem from "is the version parser safe?" to "is the workflow interpolation
-safe?" — two different layers, and only one of them had been hardened. [OBSERVED]
+safe?"; two different layers, and only one of them had been hardened. [OBSERVED]
 
-## Beat 5 — The Exploit Primitive
+## Beat 5: The Exploit Primitive
 
 The primitive had to satisfy two constraints at once: execute a command, and leave the release
 guard believing the ref was a normal version tag.
@@ -96,7 +96,7 @@ values of the same variable**: the guard sees the collapsed tag, while the shell
 substituted command. A control that validates one representation and executes another is not a
 control. [OBSERVED]
 
-## Beat 6 — Refuting "Injection-Safe"
+## Beat 6: Refuting "Injection-Safe"
 
 The repository carried a prior claim that the release-version generator was "injection-safe"
 (PR #181). I did not dispute the script; I disputed the layer.
@@ -110,7 +110,7 @@ So the correct statement is not "the generator is unsafe". It is: **the generato
 the workflow hands it a program that was already poisoned**. Reviewing the script in isolation
 produced a false sense of safety. [OBSERVED]
 
-## Beat 7 — Anti-Masking Proof
+## Beat 7: Anti-Masking Proof
 
 GitHub masks direct echoes of registered secrets with `***`. A screenshot of `***` proves
 nothing, so I designed the proof to survive masking.
@@ -126,11 +126,11 @@ The digest corresponds to the known mock value `DFX_POC_SUCCESS_123`, so the pre
 secret is provable without disclosing it. In the same run, the filesystem marker `/tmp/PWNED_F01`
 confirmed arbitrary command execution. [OBSERVED]
 
-Two independent signals — a cryptographic hash and a side effect — are much harder to dismiss
+Two independent signals a cryptographic hash and a side effect, are much harder to dismiss
 than a masked log line. This is the evidence pattern I now use by default for secret-exposure
 findings. [OBSERVED]
 
-## Beat 8 — Byte-Identical Validation
+## Beat 8: Byte-Identical Validation
 
 A reproduction is only as strong as its fidelity to the target. I verified that the workflow
 files in the repro repository were byte-identical to the DFX HEADs by comparing Git blob SHAs.
@@ -144,7 +144,7 @@ The repro did not paraphrase the workflow; it carried the same blob. Combined wi
 GitHub's own hosted runners, this converts "I built something similar" into "the target's
 artifact, executing on the target platform". [OBSERVED]
 
-## Beat 9 — The Chained Impact
+## Beat 9: The Chained Impact
 
 Credential access is only half the story. The material reachable from the pipeline included the
 Android upload keystore, the Play Store service-account JSON and the App Store Connect key.
@@ -159,7 +159,7 @@ I deliberately stopped at the "extent necessary" line in the RoE. I did not depl
 production, did not use a real DFX secret, and did not modify production state. The chain is
 argued from the artifact and the replay, not from an actual production compromise. [OBSERVED]
 
-## Beat 10 — The Wall & The Lesson
+## Beat 10: The Wall & The Lesson
 
 The report was rejected with a generic template: `[Ineligible] local harness`, no unauthorized
 production deployment, no practical impact. [OBSERVED]
@@ -170,7 +170,7 @@ Platform Standards on chained vulnerabilities, the definition of practical impac
 that required me **not** to deploy to production. [OBSERVED]
 
 The lesson is uncomfortable but useful: a technically correct report can still die on a
-process mismatch. The defense of the finding — the objection — is part of the security work,
+process mismatch. The defense of the finding the objection is part of the security work,
 not an afterthought. [OBSERVED]
 
 ---
@@ -184,7 +184,7 @@ not an afterthought. [OBSERVED]
 3. **Anti-masking by design.** When a platform masks direct output, prove presence with
    cryptographic hashes and side effects, never with `***` screenshots.
 4. **The "local harness" fallacy.** A repro on the actual platform, with byte-identical blobs,
-   is an environmental mirror — not a local harness. Name the distinction explicitly in the report.
+   is an environmental mirror, not a local harness. Name the distinction explicitly in the report.
 5. **RoE is a shield, not a hindrance.** Stating why you did *not* deploy to production proves
    professional discipline and removes the "you caused damage" objection before it is raised.
 6. **Triager fatigue is a threat model.** Complex, multi-step infrastructure findings are the
@@ -196,7 +196,7 @@ not an afterthought. [OBSERVED]
 |---|---|---|
 | "Proof runs only in a local harness." | The repro runs on GitHub's actual hosted runners, using byte-identical workflow blobs verified by Git blob SHA. | F-01/F-02b run logs; blob SHA table |
 | "No practical impact." | The chained-impact rule applies: CI/CD secret access plus a sanitized API replay proving account-state modification. | Sanitized API logs; Platform Standards quote |
-| "Requires an already compromised user." | The finding is the *absence of the mitigation* — Environment Protection Rules — designed exactly for this threat model, as the 18 Nov incident demonstrates. | DFX security incident page |
+| "Requires an already compromised user." | The finding is the *absence of the mitigation* |Environment Protection Rules: designed exactly for this threat model, as the 18 Nov incident demonstrates. | DFX security incident page |
 | "The generator is injection-safe." | The shell script (`release-version.sh`) is safe, but the workflow interpolation `TAG="${{ github.ref_name }}"` evaluates command substitution *before* the shell runs. | `release.yml:51` vs PR #181 comment |
 
 ## Honesty Notes
