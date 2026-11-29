@@ -1,6 +1,6 @@
 # Web3 & CI/CD Security Audits
 
-Public, sanitized case studies by **GOUD3REN** — Offensive Security Engineer focused on
+Public, sanitized case studies by **GOUD3REN**. Offensive Security Engineer focused on
 CI/CD supply-chain trust boundaries and Web3 business logic.
 
 These write-ups show the full path from hypothesis to evidence: how the target was mapped,
