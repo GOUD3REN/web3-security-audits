@@ -11,7 +11,7 @@ not prove. They are shared as portfolio pieces, not as vendor advisories.
 
 | Write-up | Class | Target | Outcome |
 |---|---|---|---|
-| [DFX CI/CD Trust-Boundary Bypass](writeups/dfx-cicd-trust-boundary.md) | CI/CD trust boundary — CWE-284 / CWE-94 | DFX.swiss release and signing pipelines | Reported; closed as `[Ineligible]`; formal objection submitted |
+| [DFX CI/CD Trust-Boundary Bypass](writeups/dfx-cicd-trust-boundary.md) | CI/CD trust boundary — CWE-284 / CWE-94 | DFX.swiss release and signing pipelines | Reported; closed |
 | [Frankencoin Free Mint & Equity Reserve Drain](writeups/frankencoin-freemint.md) | DeFi business logic — CWE-20 / CWE-682 | Frankencoin `MintingHubV2` / `PositionV2` (ZCHF, FPS) | Reported; closed as known issue `CS-ZCHF2-003`; independently derived and proven on a mainnet fork |
 
 ## Disclosure and sanitization
