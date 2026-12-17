@@ -14,6 +14,8 @@ Each write-up covers the target context, the relevant code paths, the proof of c
 | [Frankencoin: Free Mint & Equity Reserve Drain](writeups/frankencoin-freemint.md) | DeFi position lifecycle | Frankencoin MintingHubV2 / PositionV2 | CWE-20 / CWE-682 |
 | [UFarm: Operator Approval Signature Replay](writeups/ufarm-signature-replay.md) | DeFi authorization | UFarmVault EIP-712 approvals | CWE-613 / CWE-863 |
 | [DFX CI/CD Trust-Boundary Bypass](writeups/dfx-cicd-trust-boundary.md) | CI/CD supply chain | DFX release and signing pipelines | CWE-284 / CWE-94 |
+| [Spark: Token Allowance Revocation TOCTOU](writeups/spark-allowance-revocation-toctou.md) | DeFi authorization race | Spark SO token handlers | CWE-367 / CWE-863 |
+| [Ember Protocol: AtomicLiquidity Absorbs Source Vault Withdrawal Fees](writeups/ember-atomicliquidity-fee-absorption.md) | DeFi accounting | AtomicLiquidity / EmberVault | CWE-682 |
 
 ## Approach
 
