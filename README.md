@@ -1,30 +1,28 @@
 # Smart Contract & Web3 Security Audits
 
-Public, sanitized case studies by **GOUD3REN**. Offensive Security Engineer focused on smart contract auditing, DeFi business logic, and CI/CD supply-chain security.
+Public, sanitized case studies by **GOUD3REN**, Offensive Security Engineer focused on smart contract auditing, DeFi business logic, and CI/CD supply-chain security.
 
-These write-ups document the full path from hypothesis to evidence: how the target was mapped, which invariant failed, how the PoC was built, what it proves, and what it deliberately does not prove. They are shared as portfolio pieces, not as vendor advisories.
+Each write-up covers the target context, the relevant code paths, the proof of concept, and the evidence behind the stated impact. They are portfolio pieces, not vendor advisories.
 
 ## Write-ups
 
-| Write-up | Class | Target | Outcome |
+| Write-up | Focus | Target | Class |
 |---|---|---|---|
-| Valantis STEX: LP Yield Theft via Phantom Lending Reserves | DeFi fee logic — CWE-682 | Valantis StepwiseFeeModule / STEXAMM | Submitted to Remedy; High severity |
-| Frankencoin: Free Mint & Equity Reserve Drain | DeFi business logic — CWE-20 / CWE-682 | Frankencoin MintingHubV2 / PositionV2 (ZCHF, FPS) | Closed as known issue CS-ZCHF2-003; independently derived and proven on mainnet fork (block 26365460) |
-| StakedCelo: Cross-Group Overbooking in CGP-0244 Fix | DeFi accounting — CWE-682 | StakedCelo Account contract (Celo mainnet) | Submitted to Remedy; Medium severity |
-| UFarm: Operator Approval Signature Replay | DeFi authorization — CWE-294 | UFarmVault EIP-712 nonce asymmetry | Closed as duplicate on Remedy |
-| DFX CI/CD Trust-Boundary Bypass | CI/CD trust boundary — CWE-284 / CWE-94 | DFX.swiss release and signing pipelines | Reported; closed |
+| [Valantis STEX: LP Yield Theft via Phantom Lending Reserves](writeups/valantis-stex.md) | DeFi fee accounting | Valantis StepwiseFeeModule / STEXAMM | CWE-682 / CWE-840 |
+| [Frankencoin: Free Mint & Equity Reserve Drain](writeups/frankencoin-freemint.md) | DeFi position lifecycle | Frankencoin MintingHubV2 / PositionV2 | CWE-20 / CWE-682 |
+| [StakedCelo: Cross-Group Overbooking in CGP-0244](writeups/stakedcelo-overbooking.md) | DeFi withdrawal accounting | StakedCelo Account (Celo) | CWE-436 / CWE-20 |
+| [UFarm: Operator Approval Signature Replay](writeups/ufarm-signature-replay.md) | DeFi authorization | UFarmVault EIP-712 approvals | CWE-613 / CWE-863 |
+| [DFX CI/CD Trust-Boundary Bypass](writeups/dfx-cicd-trust-boundary.md) | CI/CD supply chain | DFX release and signing pipelines | CWE-284 / CWE-94 |
 
-## Methodology
+## Approach
 
-Every engagement runs through an 8-layer Bug Lifecycle — from scope gating and surface mapping through hypothesis, validation, adversarial refutation, impact chaining, sanitization and disclosure.
-
-Web3 work additionally uses a 5-layer Business Logic framework: intended economic invariant, enforcing code path, breaking state transition, value at risk, and repeatability. All Web3 PoCs are validated on mainnet forks at pinned blocks with governance-approved parents where applicable.
+I map the target's code paths and intended invariants, build a reproduction against the relevant state, and document what the evidence supports and where the boundaries of the proof are. Web3 reproductions use Foundry with pinned mainnet forks where applicable; other cases use local harnesses or platform-hosted reproductions as described in each write-up.
 
 ## Disclosure and sanitization
 
-- No credentials, tokens, cookies, private keys, customer data or third-party PII are included.
+- No credentials, tokens, cookies, private keys, customer data, or third-party PII are included.
 - All secrets used in PoCs are explicitly mocked (`MOCK_*`) or proven by hash.
-- Targets are either public incidents, public on-chain contracts, or issues already closed by the program. The author is solely responsible for the decision to publish these write-ups.
+- Targets are public incidents, public on-chain contracts, or issues handled through the relevant disclosure program. The author is solely responsible for the decision to publish these write-ups.
 - If you are a program owner and believe something here should be redacted or removed, open an issue or contact GOUD3REN on GitHub; the request will be handled promptly.
 
 ## Contact
