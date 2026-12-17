@@ -1,4 +1,5 @@
 <img width="1672" height="941" alt="thumb1" src="https://github.com/user-attachments/assets/5dc20af6-faa2-4515-9e0a-bf222cd365e7" />
+
 # Smart Contract & Web3 Security Audits
 
 Public, sanitized case studies by **GOUD3REN**, Offensive Security Engineer focused on smart contract auditing, DeFi business logic, and CI/CD supply-chain security.
