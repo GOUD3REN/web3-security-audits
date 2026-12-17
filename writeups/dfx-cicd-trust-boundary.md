@@ -72,7 +72,7 @@ The reproduction carried the same blob rather than a paraphrased copy. Together 
 
 ## Downstream exposure and limits
 
-Credential access is only part of the impact. The pipeline could reach an Android upload keystore, a Play Store service-account JSON, and an App Store Connect key. To show that this was more than the existence of secrets, I traced the downstream authentication surface and replayed an authenticated request in sanitized form, observing state changes through `PUT /v1/user`. The logs were sanitized and no customer data was reproduced. The link from pipeline exposure to that API replay is an inference; it is not an end-to-end production compromise.
+Credential access is only part of the impact. The pipeline could reach an Android upload keystore, a Play Store service-account JSON, and an App Store Connect key. To show that this was more than the existence of secrets, I traced the downstream authentication surface and replayed an authenticated request in sanitized form, observing state changes through an authenticated account endpoint. The logs were sanitized and no customer data was reproduced. The link from pipeline exposure to that API replay is an inference; it is not an end-to-end production compromise.
 
 I stopped short of deploying to DFX production, using a real DFX secret, or modifying production state. All PoC secrets were mocked (`MOCK_*`) and verified by SHA-256. The chain is supported by the artifact and replay rather than an actual production compromise.
 
