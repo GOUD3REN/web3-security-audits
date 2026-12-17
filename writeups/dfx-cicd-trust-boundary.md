@@ -33,42 +33,17 @@ A `workflow_dispatch` can target an arbitrary branch. A tag push executes the wo
 
 ## Shell interpolation in release.yml
 
-I read `release.yml:51` closely:
+I inspected the release workflow around line 51, where the reference name was interpolated into a shell variable. The evaluation order is the problem. GitHub Actions interpolates `${{ ... }}` into the shell program before the shell starts. This is not a variable assignment that the shell later sanitizes; the expression is substituted as text into the program itself. If the ref name contains shell metacharacters, those characters become part of the program.
 
-```yaml
-TAG="${{ github.ref_name }}"
-```
+The release guard matched the expected version-tag shape. I tested whether a ref name could satisfy that guard while still containing shell metacharacters that the runner would interpret during interpolation. The workflow executed the substituted command and still recorded `proceed=true` because the guard evaluated the collapsed output of the assignment. The guard and the shell saw different values of the same variable.
 
-The evaluation order is the problem. GitHub Actions interpolates `${{ ... }}` into the shell program before the shell starts. This is not a variable assignment that the shell later sanitizes; the expression is substituted as text into the program itself. If the ref name contains shell metacharacters, those characters become part of the program.
-
-The release guard regex was `^v[0-9]+\.[0-9]+\.[0-9]+$`. I tested a ref name shaped like:
-
-```text
-v9.9.9$(touch${IFS}/tmp/PWNED_F02B)
-```
-
-When interpolated, the command substitution executes. It writes no output, so the assignment still captures `v9.9.9`. That collapsed value matches the guard regex exactly, and the pipeline records `proceed=true` instead of aborting. The guard and the shell see different values of the same variable: the guard sees the collapsed tag, while the shell executes the substituted command.
-
-The repository had a prior claim that the release-version generator was "injection-safe" (PR #181). I did not dispute the script itself. `scripts/release-version.sh` handled its `$1` argument safely. The poison was introduced one layer earlier, in the workflow, because `TAG="${{ github.ref_name }}"` is assembled by GitHub's expression engine before `release-version.sh` is invoked. Reviewing the script in isolation gives a false sense of safety.
+The repository had a prior claim that the release-version generator was "injection-safe" (PR #181). I did not dispute the script itself. `scripts/release-version.sh` handled its `$1` argument safely. The issue was introduced one layer earlier, in the workflow, because the ref name was assembled by GitHub's expression engine before `release-version.sh` was invoked. Reviewing the script in isolation gives a false sense of safety.
 
 ## Proving execution and secret exposure
 
-GitHub masks direct echoes of registered secrets with `***`, and a screenshot of `***` proves little. To show that a secret was reachable without printing it, the workflow printed its digest:
+GitHub masks direct echoes of registered secrets with `***`, and a screenshot of `***` proves little. To show that a secret was reachable without printing it, the workflow produced a SHA-256 digest of the value instead of echoing the secret itself. The digest matched the known mock value (`MOCK_*`), proving the secret was present without disclosing it. In the same run, a filesystem marker confirmed command execution. Two independent signals, a cryptographic hash and a side effect, are harder to dismiss than a masked log line.
 
-```bash
-printf '%s' "$SECRET" | sha256sum
-# SECRET_SHA256=c587f035868d...
-```
-
-The digest matched the known mock value `DFX_POC_SUCCESS_123`, proving the presence of the secret without disclosing it. In the same run, the filesystem marker `/tmp/PWNED_F01` confirmed arbitrary command execution. Two independent signals, a cryptographic hash and a side effect, are harder to dismiss than a masked log line.
-
-I also verified that the workflow files used in the reproduction were byte-identical to the DFX HEADs by comparing Git blob SHAs. For example:
-
-```text
-prd.yaml  -> 9b3f2ce724bcd987564b4ffc05c8b76775f5458c
-```
-
-The reproduction carried the same blob rather than a paraphrased copy. Together with execution on GitHub-hosted runners, this confirmed the behavior of the target artifact on the target platform.
+I also verified that the workflow files used in the reproduction were byte-identical to the DFX HEADs by comparing Git blob SHAs. The reproduction carried the same blobs rather than paraphrased copies. Together with execution on GitHub-hosted runners, this confirmed the behavior of the target artifact on the target platform.
 
 ## Downstream exposure and limits
 

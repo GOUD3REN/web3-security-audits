@@ -12,7 +12,6 @@ Each write-up covers the target context, the relevant code paths, the proof of c
 |---|---|---|---|
 | [Valantis STEX: LP Yield Theft via Phantom Lending Reserves](writeups/valantis-stex.md) | DeFi fee accounting | Valantis StepwiseFeeModule / STEXAMM | CWE-682 / CWE-840 |
 | [Frankencoin: Free Mint & Equity Reserve Drain](writeups/frankencoin-freemint.md) | DeFi position lifecycle | Frankencoin MintingHubV2 / PositionV2 | CWE-20 / CWE-682 |
-| [StakedCelo: Cross-Group Overbooking in CGP-0244](writeups/stakedcelo-overbooking.md) | DeFi withdrawal accounting | StakedCelo Account (Celo) | CWE-436 / CWE-20 |
 | [UFarm: Operator Approval Signature Replay](writeups/ufarm-signature-replay.md) | DeFi authorization | UFarmVault EIP-712 approvals | CWE-613 / CWE-863 |
 | [DFX CI/CD Trust-Boundary Bypass](writeups/dfx-cicd-trust-boundary.md) | CI/CD supply chain | DFX release and signing pipelines | CWE-284 / CWE-94 |
 
